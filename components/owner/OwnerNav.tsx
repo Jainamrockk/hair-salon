@@ -6,6 +6,7 @@ import Logo from "@/components/Logo";
 import { ownerSignOut } from "@/app/actions";
 import UiToggle from "@/components/UiToggle";
 import Wordmark from "@/components/design/Wordmark";
+import { routeOn } from "@/lib/features";
 
 type Counts = { msgs: number; reqs: number; revs: number; orders: number };
 const GROUPS = (c: Counts) => [
@@ -24,7 +25,7 @@ export default function OwnerNav({ counts, ui }: { counts: Counts; ui: "premium"
         <div key={g.title}>
           {g.title && <p className="px-3 mb-2 text-[10px] tracking-[0.02em] text-ivory/40">{g.title}</p>}
           <ul className="space-y-0.5">
-            {g.items.map(([h, l, n]) => (
+            {g.items.filter(([h]) => routeOn(h)).map(([h, l, n]) => (
               <li key={h}><Link href={h} onClick={() => setOpen(false)} className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-[14px] transition ${active(h) ? "bg-ivory text-noir font-semibold" : "text-ivory/75 hover:bg-ivory/10"}`}>
                 {l}{n ? <span className={`min-w-5 h-5 px-1.5 rounded-full text-[11px] grid place-items-center ${active(h) ? "bg-gold text-ivory" : "bg-gold/90 text-ivory"}`}>{n}</span> : null}
               </Link></li>

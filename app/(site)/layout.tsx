@@ -7,6 +7,7 @@ import ScissorCursor from "@/components/hair/ScissorCursor";
 import { getSite } from "@/lib/data";
 import { clientId } from "@/lib/auth";
 import { getUi } from "@/lib/ui";
+import { isOn } from "@/lib/features";
 import DesignHeader from "@/components/design/DesignHeader";
 import DesignFooter from "@/components/design/DesignFooter";
 
@@ -24,7 +25,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="main">{children}</main>
       {design ? <DesignFooter /> : <Footer />}
       {design ? null : <ScissorCursor />}
-      <Assistant tag={<FeatureTag id="assistant" />} />
+      {isOn("assistant") ? <Assistant tag={<FeatureTag id="assistant" />} /> : null}
     </>
   );
 }

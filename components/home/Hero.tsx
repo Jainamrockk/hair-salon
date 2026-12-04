@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { routeOn } from "@/lib/features";
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { CursorSparkles } from "@/components/CursorSparkles";
@@ -10,7 +11,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 type Shot = { src: string; alt: string; label: string };
 
 /** Three mirror alcoves of real hair — colour, a lived-in blonde, a fresh fade — with gilt strands sweeping behind the words. */
-export default function Hero({ title, lead, shots, openings, tag }: { title: string; lead: string; shots: Shot[]; openings: { href: string; day: string; time: string }[]; tag?: React.ReactNode }) {
+export default function Hero({ title, lead, shots, openings, tag }: { title: string; lead: string; shots: Shot[]; openings: { href: string; day: string; time: string }[] | null; tag?: React.ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -41,15 +42,15 @@ export default function Hero({ title, lead, shots, openings, tag }: { title: str
             <Link href="/book" className="btn-dark">Book an appointment</Link>
             <Link href="/services" className="btn-ghost">Services & prices</Link>
           </motion.div>
-          <motion.div {...enter(1.7)} className="glass mt-10 max-w-md rounded-2xl px-5 py-4">
+          {openings ? <motion.div {...enter(1.7)} className="glass mt-10 max-w-md rounded-2xl px-5 py-4">
             <div className="flex items-center justify-between gap-3"><p className="text-sm text-taupe">Next open in Lee&apos;s chair</p><span className="flex items-center gap-2 text-xs text-emerald-400"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />Live</span></div>
             <ul className="mt-2 grid grid-cols-3 gap-3">
               {openings.length ? openings.map((o) => (
                 <li key={o.href}><Link href={o.href} className="block rounded-xl border border-noir/10 px-3 py-2 hover:border-gold/60 transition-colors"><span className="block text-[12px] text-taupe">{o.day}</span><span className="font-display text-xl">{o.time}</span></Link></li>
-              )) : <li className="col-span-3 py-2 text-sm text-taupe">Fully booked — <Link href="/book/waitlist" className="underline">join the waitlist</Link></li>}
+              )) : <li className="col-span-3 py-2 text-sm text-taupe">Fully booked — {routeOn("/book/waitlist") ? <Link href="/book/waitlist" className="underline">join the waitlist</Link> : "call to be fitted in"}</li>}
             </ul>
             {tag ? <div className="mt-3 flex justify-end">{tag}</div> : null}
-          </motion.div>
+          </motion.div> : null}
         </motion.div>
 
         <div className="order-1 lg:order-2 flex items-start justify-center gap-3 md:gap-5">

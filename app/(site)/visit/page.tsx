@@ -2,6 +2,7 @@ import Link from "next/link";
 import PageHero from "@/components/PageHero";
 import { DAY_LABEL, SALON, directionsUrl, mapEmbedUrl } from "@/lib/content";
 import { getHours } from "@/lib/data";
+import { routeOn } from "@/lib/features";
 import { fmtMin, hhmmToMin, localDate, localMinutes, weekdayKey } from "@/lib/time";
 
 export const metadata = { title: "Visit" };
@@ -26,7 +27,7 @@ export default async function Visit() {
             <ul className="divide-y divide-sand">{["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => { const h = (hours as any)[d]; return (
               <li key={d} className={`flex justify-between py-3 ${d === today ? "font-semibold" : ""}`}><span>{DAY_LABEL[d]}{d === today ? " · Today" : ""}</span><span className="tabular-nums">{h ? `${fmtMin(hhmmToMin(h.open))} – ${fmtMin(hhmmToMin(h.close))}` : "Closed"}</span></li>
             ); })}</ul>
-            <p className="text-sm text-taupe mt-4">After hours by appointment. <Link href="/book/request" className="underline">Request a time</Link>.</p>
+            <p className="text-sm text-taupe mt-4">After hours by appointment. {routeOn("/book/request") ? <Link href="/book/request" className="underline">Request a time</Link> : <a href={SALON.smsHref} className="underline">Text Lee</a>}.</p>
           </div>
           <div className="card p-8 plinth text-noir">
             <p className="eyebrow-gold mb-4">Getting here</p>

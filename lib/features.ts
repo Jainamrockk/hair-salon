@@ -45,3 +45,25 @@ export const FEATURES: Feature[] = [
 
 export const featureById = (id: string) => FEATURES.find((f) => f.id === id);
 export const showPriceTags = () => (process.env.NEXT_PUBLIC_SHOW_PRICE_TAGS ?? "true") !== "false";
+
+// ── Which add-ons are live ──
+// NEXT_PUBLIC_FEATURES is a comma list of add-on ids ("booking,photo-manager") or "all". Unset means the base website only:
+// every add-on's pages, links, tags and APIs switch off together, and the code stays in place to switch back on.
+const LIVE = (process.env.NEXT_PUBLIC_FEATURES ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+export const isOn = (id: string) => LIVE.includes("all") || LIVE.includes(id);
+
+// the add-on behind each route (a route is off when ANY add-on it sits under is off)
+export const ROUTE_FEATURES: [string, string][] = [
+  ["/book/request", "after-hours"], ["/book/waitlist", "waitlist"], ["/book/confirmed", "booking"],
+  ["/account", "accounts"], ["/shop", "shop"], ["/gift-cards", "gift-cards"],
+  ["/owner", "owner-app"], ["/owner/photos", "photo-manager"], ["/owner/money", "earnings"], ["/owner/website", "edit-by-text"],
+  ["/owner/hours", "setup"], ["/owner/menu", "setup"], ["/owner/rules", "setup"], ["/owner/messages", "messaging"],
+  ["/owner/orders", "shop"], ["/owner/reviews", "reviews"],
+  ["/api/assistant", "assistant"], ["/api/my-data", "accounts"],
+];
+export const routeOn = (href: string) => {
+  const p = href.split(/[?#]/)[0];
+  return ROUTE_FEATURES.every(([r, id]) => !(p === r || p.startsWith(r + "/")) || isOn(id));
+};
+/** for nav lists of [href, label] pairs */
+export const navOn = (item: string[]) => routeOn(item[0]) && routeOn(item[1]);

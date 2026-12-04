@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
+import { navOn, routeOn } from "@/lib/features";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Wordmark from "./Wordmark";
 import UiToggle from "@/components/UiToggle";
 import { SALON } from "@/lib/content";
 
-const NAV = [["/services", "Services"], ["/about", "Meet Lee"], ["/work", "Work"], ["/shop", "Shop"], ["/gift-cards", "Gift cards"], ["/visit", "Visit"]];
+const NAV = [["/services", "Services"], ["/about", "Meet Lee"], ["/work", "Work"], ["/shop", "Shop"], ["/gift-cards", "Gift cards"], ["/visit", "Visit"]].filter(navOn);
 const MORE = [["/looks", "Look book"], ["/try-on", "Virtual try-on"], ["/reviews", "Reviews"]];
 const mono = "font-mono text-[11px] font-medium tracking-[0.08em] uppercase";
 
@@ -39,7 +40,7 @@ export default function DesignHeader({ announcement, signedIn }: { announcement?
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z" /></svg>{SALON.phone}
             </a>
             <Link href="/try-on" className="hidden xl:inline whitespace-nowrap text-[15px] font-medium text-[#15130F] hover:text-[#C8102E]">Try-on</Link>
-            <Link href="/account" className="hidden md:inline whitespace-nowrap text-[15px] font-medium text-[#15130F] hover:text-[#C8102E]">{signedIn ? "Account" : "Sign in"}</Link>
+            {routeOn("/account") && <Link href="/account" className="hidden md:inline whitespace-nowrap text-[15px] font-medium text-[#15130F] hover:text-[#C8102E]">{signedIn ? "Account" : "Sign in"}</Link>}
             <Link href="/book" className="btn-dark !min-h-[48px] hidden sm:inline-flex">Book an appointment</Link>
             <button className="xl:hidden p-2 -mr-2 text-[#15130F]" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">{open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg>
@@ -49,7 +50,7 @@ export default function DesignHeader({ announcement, signedIn }: { announcement?
         {open && (
           <div className="xl:hidden border-t border-[#DDDAD3] bg-white h-[calc(100dvh-80px)] overflow-y-auto">
             <nav className="container-x py-6 flex flex-col" aria-label="Mobile">
-              {[...NAV, ...MORE, ["/account", signedIn ? "Account" : "Sign in"]].map(([h, l]) => (
+              {[...NAV, ...MORE, ["/account", signedIn ? "Account" : "Sign in"]].filter(navOn).map(([h, l]) => (
                 <Link key={h} href={h} className="flex items-center justify-between py-4 border-b border-[#DDDAD3] font-display text-3xl">{l}<span aria-hidden>→</span></Link>
               ))}
               <div className="flex items-center justify-between py-5"><span className="text-[#67635B]">Design UI</span><UiToggle initial="design" compact /></div>

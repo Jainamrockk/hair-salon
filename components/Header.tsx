@@ -6,10 +6,11 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Monogram } from "./Logo";
 import { SALON } from "@/lib/content";
 import UiToggle from "./UiToggle";
+import { navOn, routeOn } from "@/lib/features";
 
-const LEFT = [["/services", "Services"], ["/about", "Meet Lee"], ["/work", "Work"], ["/looks", "Looks"], ["/try-on", "Try-on"]];
-const RIGHT = [["/shop", "Shop"], ["/gift-cards", "Gift cards"], ["/visit", "Visit"]];
-const EXTRA = [["/reviews", "Reviews"], ["/book/request", "After-hours request"], ["/book/waitlist", "Waitlist"], ["/policies", "Policies"], ["/features", "Features & pricing"]];
+const LEFT = [["/services", "Services"], ["/about", "Meet Lee"], ["/work", "Work"], ["/looks", "Looks"], ["/try-on", "Try-on"]].filter(navOn);
+const RIGHT = [["/shop", "Shop"], ["/gift-cards", "Gift cards"], ["/visit", "Visit"]].filter(navOn);
+const EXTRA = [["/reviews", "Reviews"], ["/book/request", "After-hours request"], ["/book/waitlist", "Waitlist"], ["/policies", "Policies"], ["/features", "Features & pricing"]].filter(navOn);
 
 export default function Header({ announcement, signedIn }: { announcement?: string; signedIn: boolean }) {
   const path = usePathname();
@@ -59,9 +60,9 @@ export default function Header({ announcement, signedIn }: { announcement?: stri
           <div className="flex items-center justify-end gap-7">
             <div className="hidden items-center gap-7 xl:flex">{RIGHT.map(item)}</div>
             <UiToggle initial="premium" className="hidden md:inline-flex" />
-            <Link href="/account" aria-label={signedIn ? "My account" : "Sign in"} className="text-noir/70 hover:text-gold">
+            {routeOn("/account") && <Link href="/account" aria-label={signedIn ? "My account" : "Sign in"} className="text-noir/70 hover:text-gold">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
-            </Link>
+            </Link>}
             <Link href="/book" className="btn-dark btn-sm hidden sm:inline-flex">Book</Link>
           </div>
         </nav>
@@ -77,7 +78,7 @@ export default function Header({ announcement, signedIn }: { announcement?: stri
             </div>
             <div className="flex-1 overflow-y-auto px-6 pb-10">
               <ul className="space-y-1">
-                {[...LEFT, ...RIGHT, ["/account", signedIn ? "My account" : "Sign in"]].map(([href, label], i) => (
+                {[...LEFT, ...RIGHT, ["/account", signedIn ? "My account" : "Sign in"]].filter(navOn).map(([href, label], i) => (
                   <motion.li key={href} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 + i * 0.04, duration: 0.8 }}>
                     <Link href={href} className="block py-2 font-display text-4xl text-noir/90 hover:text-gold">{label}</Link>
                   </motion.li>

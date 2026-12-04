@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { navOn, routeOn } from "@/lib/features";
 import { Monogram } from "./Logo";
 import { DAY_LABEL, SALON, directionsUrl } from "@/lib/content";
 import { getHours } from "@/lib/data";
@@ -26,7 +27,7 @@ export default async function Footer() {
             {COLUMNS.map((col) => (
               <div key={col.title}>
                 <p className="eyebrow">{col.title}</p>
-                <ul className="mt-6 space-y-3">{col.links.map(([label, href]) => <li key={href}><Link href={href} className="link-luxe text-sm text-taupe hover:text-noir">{label}</Link></li>)}</ul>
+                <ul className="mt-6 space-y-3">{col.links.filter(navOn).map(([label, href]) => <li key={href}><Link href={href} className="link-luxe text-sm text-taupe hover:text-noir">{label}</Link></li>)}</ul>
               </div>
             ))}
             <div>
@@ -44,7 +45,7 @@ export default async function Footer() {
             <Link href="/policies#privacy" className="link-luxe hover:text-noir">Privacy</Link>
             <Link href="/policies#accessibility" className="link-luxe hover:text-noir">Accessibility</Link>
             <Link href="/features" className="link-luxe hover:text-noir">Features & pricing</Link>
-            <Link href="/owner" className="link-luxe hover:text-noir">Owner login</Link>
+            {routeOn("/owner") && <Link href="/owner" className="link-luxe hover:text-noir">Owner login</Link>}
             <span>© {new Date().getFullYear()} Salon Ché</span>
           </div>
         </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { navOn, routeOn } from "@/lib/features";
 import Wordmark from "./Wordmark";
 import { DAY_LABEL, SALON, directionsUrl } from "@/lib/content";
 import { getHours } from "@/lib/data";
@@ -30,7 +31,7 @@ export default async function DesignFooter() {
           </div>
           <div>
             <p className={`${mono} text-[#DDA94B] mb-4`}>Explore</p>
-            <ul className="space-y-2 text-[15px]">{[["/services", "Services and prices"], ["/about", "Meet Lee"], ["/work", "Work"], ["/looks", "Look book"], ["/try-on", "Virtual try-on"], ["/shop", "Shop"], ["/gift-cards", "Gift cards"]].map(([h, l]) => <li key={h}><Link href={h} className="hover:text-[#DDA94B]">{l}</Link></li>)}</ul>
+            <ul className="space-y-2 text-[15px]">{[["/services", "Services and prices"], ["/about", "Meet Lee"], ["/work", "Work"], ["/looks", "Look book"], ["/try-on", "Virtual try-on"], ["/shop", "Shop"], ["/gift-cards", "Gift cards"]].filter(navOn).map(([h, l]) => <li key={h}><Link href={h} className="hover:text-[#DDA94B]">{l}</Link></li>)}</ul>
           </div>
           <div>
             <p className={`${mono} text-[#DDA94B] mb-4`}>Contact</p>
@@ -48,7 +49,7 @@ export default async function DesignFooter() {
             <Link href="/policies#accessibility" className="hover:text-white">Accessibility</Link>
             <Link href="/policies" className="hover:text-white">Cancellation policy</Link>
             <Link href="/features" className="hover:text-white">Features & pricing</Link>
-            <Link href="/owner" className="hover:text-white">Owner login</Link>
+            {routeOn("/owner") && <Link href="/owner" className="hover:text-white">Owner login</Link>}
           </div>
         </div>
       </div>

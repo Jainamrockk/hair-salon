@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Img from "@/components/Img";
 import FeatureTag from "@/components/FeatureTag";
+import { isOn } from "@/lib/features";
 import Hero from "@/components/home/Hero";
 import { Reveal, SplitWords } from "@/components/ui/reveal";
 import HairSwatch from "@/components/hair/HairSwatch";
@@ -14,11 +15,15 @@ import { q } from "@/lib/db";
 import { fmtDateStr, fmtMin, hhmmToMin, localDate, money, weekdayKey } from "@/lib/time";
 
 const DAY_NAME: Record<string, string> = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
-const VISITS = [
+const ALL_VISITS = [
   { title: "Online, any hour", text: "Lee's real openings, day or night. No account, no password, no phone tag — booked in under a minute.", href: "/book", cta: "Book online", tag: "booking" },
   { title: "After hours", text: "Can't make it by seven? Evenings and early mornings by request. Lee replies personally by text.", href: "/book/request", cta: "Request a time", tag: "after-hours" },
+  { title: "By phone", text: "Call the salon and Lee will find you a time — and answer every question about your hair while you're at it.", href: SALON.phoneHref, cta: `Call ${SALON.phone}`, unless: "booking" },
   { title: "By text", text: "Send Lee a photo of your hair and what you're dreaming of. You'll get an honest answer and a price.", href: SALON.smsHref, cta: `Text ${SALON.phone}` },
 ];
+// the live add-ons decide which ways in are shown
+const VISITS = ALL_VISITS.filter((v) => (v.tag ? isOn(v.tag) : true) && !((v as { unless?: string }).unless && isOn((v as { unless?: string }).unless!)));
+const COUNT = ["", "One way", "Two ways", "Three ways"];
 
 export default async function Home() {
   const [site, services, openings, hours, reviews, products, photos, reelItems, work] = await Promise.all([
@@ -28,9 +33,11 @@ export default async function Home() {
     getPhotos(), getReel(), getWork(),
   ]);
   const REEL = reelItems.map((r) => [r.src, r.title] as const);
+  // without online booking, the saved hero line must not promise it
+  const lead = isOn("booking") ? site.heroLead : site.heroLead.replace(/\s*Book in under a minute[^.]*\./, " Call or text to book.");
   const openingList = openings.map((o) => ({ href: `/book?date=${o.date}&t=${o.min}`, day: fmtDateStr(o.date, { weekday: "short", month: "short", day: "numeric" }), time: fmtMin(o.min) }));
   if ((await getUi()) === "design")
-    return <DesignHome title={site.heroTitle} lead={site.heroLead} photos={photos} work={work} openings={openingList} services={services} reviews={reviews} products={products} hours={hours as any} today={weekdayKey(localDate())} />;
+    return <DesignHome title={site.heroTitle} lead={lead} photos={photos} work={work} openings={openingList} services={services} reviews={reviews} products={products} hours={hours as any} today={weekdayKey(localDate())} />;
   const from: Record<string, number> = {};
   for (const s of services) from[s.category] = Math.min(from[s.category] ?? 1e9, s.price_cents);
   const today = weekdayKey(localDate());
@@ -40,9 +47,9 @@ export default async function Home() {
 
   return (
     <>
-      <Hero title={site.heroTitle} lead={site.heroLead} tag={<FeatureTag id="booking" />}
+      <Hero title={site.heroTitle} lead={lead} tag={<FeatureTag id="booking" />}
         shots={[{ src: photos.hero1, alt: "A colour look from the chair", label: "Creative colour" }, { src: photos.hero2, alt: "Signature hair from Salon Ché", label: "Lived-in blonde" }, { src: photos.hero3, alt: "A fresh barber cut", label: "Barber" }]}
-        openings={openings.map((o) => ({ href: `/book?date=${o.date}&t=${o.min}`, day: fmtDateStr(o.date, { weekday: "short", month: "short", day: "numeric" }), time: fmtMin(o.min) }))} />
+        openings={isOn("booking") ? openings.map((o) => ({ href: `/book?date=${o.date}&t=${o.min}`, day: fmtDateStr(o.date, { weekday: "short", month: "short", day: "numeric" }), time: fmtMin(o.min) })) : null} />
 
       {/* Ticker, like the metal-price band on the flagship */}
       <div className="border-y border-noir/10 overflow-hidden py-4">
@@ -164,8 +171,8 @@ export default async function Home() {
 
       {/* Three ways to visit */}
       <section className="container-x py-32">
-        <Reveal><h2 className="h2 max-w-2xl">Three ways in.</h2></Reveal>
-        <div className="mt-16 grid gap-px overflow-hidden rounded-[24px] border border-noir/10 bg-noir/10 md:grid-cols-3">
+        <Reveal><h2 className="h2 max-w-2xl">{COUNT[VISITS.length] ?? "Ways"} in.</h2></Reveal>
+        <div className={`mt-16 grid gap-px overflow-hidden rounded-[24px] border border-noir/10 bg-noir/10 ${VISITS.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
           {VISITS.map((v, i) => (
             <Reveal key={v.title} delay={i * 0.12} className="bg-ivory p-10 md:p-12 flex flex-col">
               <span className="font-display text-6xl text-gold-deep/70">0{i + 1}</span>
@@ -212,7 +219,7 @@ export default async function Home() {
       </section>
 
       {/* Try-on and gift card, two vitrines */}
-      <section className="container-x py-32 grid lg:grid-cols-2 gap-6">
+      <section className={`container-x py-32 grid gap-6 ${isOn("gift-cards") ? "lg:grid-cols-2" : ""}`}>
         <Reveal className="rounded-[28px] plinth p-10 md:p-14 min-h-[520px] flex flex-col overflow-hidden relative">
           <div className="flex justify-between items-start"><p className="text-taupe">Virtual try-on</p><FeatureTag id="try-on" /></div>
           <h3 className="font-display text-5xl mt-6 max-w-sm">See the shade before the chair.</h3>
@@ -220,7 +227,7 @@ export default async function Home() {
           <div className="mt-auto flex items-end gap-2 pt-10">{CATEGORIES.slice(0, 7).map((c, i) => <span key={c.id} className="flex-1 rounded-t-full animate-float" style={{ background: c.hex, height: 70 + i * 14, animationDelay: `${i * 0.3}s`, boxShadow: "inset 0 1px 0 rgb(255 255 255 / .15)" }} />)}</div>
           <Link href="/try-on" className="btn-dark mt-8 self-start">Try a colour</Link>
         </Reveal>
-        <Reveal delay={0.12} className="rounded-[28px] plinth p-10 md:p-14 min-h-[520px] flex flex-col">
+        {isOn("gift-cards") && <Reveal delay={0.12} className="rounded-[28px] plinth p-10 md:p-14 min-h-[520px] flex flex-col">
           <div className="flex justify-between items-start"><p className="text-taupe">Gift cards</p><FeatureTag id="gift-cards" /></div>
           <h3 className="font-display text-5xl mt-6 max-w-sm">Give a good hair day.</h3>
           <div className="my-auto py-10 grid place-items-center">
@@ -230,11 +237,11 @@ export default async function Home() {
             </div>
           </div>
           <Link href="/gift-cards" className="btn-dark self-start">Send a gift card</Link>
-        </Reveal>
+        </Reveal>}
       </section>
 
       {/* The shelf */}
-      <section className="theme-pearl">
+      {isOn("shop") && <section className="theme-pearl">
         <div className="container-x py-32">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div><Reveal><h2 className="h2">Take the chair home.</h2></Reveal><p className="mt-5 text-taupe max-w-lg">{SALON.brands.join(", ")} — the lines Lee uses every day. Reserve online, collect at your visit.</p></div>
@@ -252,7 +259,7 @@ export default async function Home() {
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Visit */}
       <section className="container-x py-32 grid lg:grid-cols-2 gap-14">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Img from "@/components/Img";
 import FeatureTag from "@/components/FeatureTag";
+import { isOn } from "@/lib/features";
 import Wordmark from "./Wordmark";
 import { DAY_LABEL, SALON, directionsUrl, mapEmbedUrl } from "@/lib/content";
 import { fmtMin, hhmmToMin, money } from "@/lib/time";
@@ -52,7 +53,7 @@ export default function DesignHome({ title, lead, photos, work, openings, servic
               <div className="d-rise space-y-6" style={{ animationDelay: "240ms" }}>
                 <div className="flex flex-wrap gap-3"><Link href="/book" className="btn-dark">Book an appointment</Link><Link href="/services" className="btn-ghost">See services and prices</Link></div>
                 <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium text-[#15130F]">
-                  {["No account needed", "Text reminders", "After-hours slots"].map((t) => <li key={t} className="flex items-center gap-2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A46" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M5 12l5 5L20 7" /></svg>{t}</li>)}
+                  {(isOn("booking") ? ["No account needed", "Text reminders", "After-hours slots"] : ["Every price up front", "Free virtual try-on", "34 years behind the chair"]).map((t) => <li key={t} className="flex items-center gap-2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A46" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M5 12l5 5L20 7" /></svg>{t}</li>)}
                 </ul>
               </div>
             </div>
@@ -60,7 +61,7 @@ export default function DesignHome({ title, lead, photos, work, openings, servic
               <div className="d-rise relative overflow-hidden rounded-[28px] aspect-[4/3] bg-[#ECE7DC]" style={{ animationDelay: "200ms" }}>
                 <Img src={photos.hero2} alt="Lee finishing a colour at the chair" className="h-full w-full" />
               </div>
-              <div className="d-rise lg:absolute lg:-left-14 lg:bottom-10 mt-6 lg:mt-0 w-full lg:w-[340px] rounded-[20px] bg-white p-5 shadow-[0_2px_6px_rgba(21,19,15,.06),0_16px_40px_rgba(21,19,15,.10)]" style={{ animationDelay: "320ms" }}>
+              {isOn("booking") && <div className="d-rise lg:absolute lg:-left-14 lg:bottom-10 mt-6 lg:mt-0 w-full lg:w-[340px] rounded-[20px] bg-white p-5 shadow-[0_2px_6px_rgba(21,19,15,.06),0_16px_40px_rgba(21,19,15,.10)]" style={{ animationDelay: "320ms" }}>
                 <div className="flex items-center justify-between"><span className={`${mono} text-[#67635B]`}>Next open with Lee</span><span className={`${mono} flex items-center gap-1.5 text-[#1E7A46]`}><span className="h-2 w-2 rounded-full bg-[#1E7A46]" />Live</span></div>
                 <div className="mt-3 flex flex-col gap-2">
                   {openings.length ? openings.map((o) => (
@@ -70,7 +71,7 @@ export default function DesignHome({ title, lead, photos, work, openings, servic
                   )) : <p className="text-sm">Fully booked — <Link href="/book/waitlist" className="underline">join the waitlist</Link>.</p>}
                 </div>
                 <div className="mt-1 flex items-center justify-between"><ArrowLink href="/book">See all times</ArrowLink><FeatureTag id="booking" /></div>
-              </div>
+              </div>}
             </div>
           </div>
           {/* the shade chart doubles as the service menu */}
@@ -117,15 +118,15 @@ export default function DesignHome({ title, lead, photos, work, openings, servic
       {/* HOW BOOKING WORKS */}
       <section className="py-28 bg-[#F5F4F1]">
         <div className="container-x">
-          <span className={eyebrow}>How booking works</span>
-          <h2 className={`${h2} mt-4 max-w-2xl`}>Booked in a minute. Changed by text.</h2>
+          <span className={eyebrow}>{isOn("booking") ? "How booking works" : "How to book"}</span>
+          <h2 className={`${h2} mt-4 max-w-2xl`}>{isOn("booking") ? "Booked in a minute. Changed by text." : "One call. One chair. One artist."}</h2>
           <div className="mt-14 grid md:grid-cols-3 gap-6">
-            {[["01", "Pick a service and a time", "See Lee's real openings, day or night. No account, no password, no phone tag.", "booking"], ["02", "Get a text", "A confirmation right away, a reminder two days before and another two hours before.", "sms"], ["03", "Change plans by text", "Tap the link in any text to reschedule or cancel. Running late? Tell Lee in one tap.", "accounts"]].map(([n, t, d, f]) => (
+            {(isOn("booking") ? [["01", "Pick a service and a time", "See Lee's real openings, day or night. No account, no password, no phone tag.", "booking"], ["02", "Get a text", "A confirmation right away, a reminder two days before and another two hours before.", "sms"], ["03", "Change plans by text", "Tap the link in any text to reschedule or cancel. Running late? Tell Lee in one tap.", "accounts"]] : [["01", "Choose your service", "Every service and price is on the site, so you know what to ask for — and what it costs.", ""], ["02", "Call or text Lee", `Ring or text ${SALON.phone}. Send a photo of your hair and what you're dreaming of.`, ""], ["03", "Take the chair", "Lee confirms your time personally. 507 Almond Street, parking right out front.", ""]]).map(([n, t, d, f]) => (
               <div key={n} className="rounded-[20px] bg-white p-8 shadow-[0_1px_2px_rgba(21,19,15,.06),0_1px_1px_rgba(21,19,15,.04)]">
                 <span className="font-display d-heavy text-[56px] leading-none text-[#C8102E]">{n}</span>
                 <p className="font-display text-[24px] mt-6 text-[#15130F]">{t}</p>
                 <p className="mt-3">{d}</p>
-                <div className="mt-6"><FeatureTag id={f} /></div>
+                {f ? <div className="mt-6"><FeatureTag id={f} /></div> : null}
               </div>
             ))}
           </div>
@@ -184,15 +185,15 @@ export default function DesignHome({ title, lead, photos, work, openings, servic
       </section>
 
       {/* AFTER HOURS + GIFT CARDS */}
-      <section className="py-28">
-        <div className="container-x grid lg:grid-cols-2 gap-6">
-          <div className="rounded-[28px] bg-[#15130F] text-white p-10 md:p-12 flex flex-col">
+      {(isOn("after-hours") || isOn("gift-cards")) && <section className="py-28">
+        <div className={`container-x grid gap-6 ${isOn("after-hours") && isOn("gift-cards") ? "lg:grid-cols-2" : ""}`}>
+          {isOn("after-hours") && <div className="rounded-[28px] bg-[#15130F] text-white p-10 md:p-12 flex flex-col">
             <div className="flex justify-between items-start"><span className={`${mono} !text-[12px] text-[#DDA94B]`}>After hours</span><FeatureTag id="after-hours" /></div>
             <p className="font-display text-[44px] leading-[1.05] mt-6">Can&apos;t make it by 7? Ask.</p>
             <p className="mt-4 text-white/80 text-[18px] flex-1">Evenings and early mornings, by appointment. Send a request and Lee replies by text.</p>
             <Link href="/book/request" className="btn self-start mt-8 bg-white text-[#15130F] hover:bg-[#DDA94B]">Request a time</Link>
-          </div>
-          <div className="rounded-[28px] bg-[#DDA94B] text-[#15130F] p-10 md:p-12 grid sm:grid-cols-[1fr_auto] gap-8 items-center">
+          </div>}
+          {isOn("gift-cards") && <div className="rounded-[28px] bg-[#DDA94B] text-[#15130F] p-10 md:p-12 grid sm:grid-cols-[1fr_auto] gap-8 items-center">
             <div>
               <div className="flex items-center gap-3"><span className={`${mono} !text-[12px]`}>Gift cards</span><FeatureTag id="gift-cards" /></div>
               <p className="font-display text-[44px] leading-[1.05] mt-6">Give a little shine.</p>
@@ -203,12 +204,12 @@ export default function DesignHome({ title, lead, photos, work, openings, servic
               <Wordmark className="h-5 w-auto self-start" ink="#FFFFFF" />
               <div className="flex items-end justify-between"><span className={`${mono} text-[#DDA94B]`}>Gift card</span><span className="font-display d-heavy text-[40px] leading-none">$50</span></div>
             </div>
-          </div>
+          </div>}
         </div>
-      </section>
+      </section>}
 
       {/* SHOP */}
-      <section className="pb-28">
+      {isOn("shop") && <section className="pb-28">
         <div className="container-x rounded-[28px] bg-[#F5F4F1] p-10 md:p-14 grid lg:grid-cols-[4fr_8fr] gap-10 items-center">
           <div>
             <div className="flex items-center gap-3"><span className={eyebrow}>Shop</span><FeatureTag id="shop" /></div>
@@ -225,7 +226,7 @@ export default function DesignHome({ title, lead, photos, work, openings, servic
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* VISIT */}
       <section className="pb-28">
