@@ -14,7 +14,6 @@ export const BASE_PACKAGE = {
   name: "Premium base website",
   price: 1200,
   includes: [
-    "Free virtual try-on: live camera mirror with 12 hairstyles, live hair recolour, cartoon studio, look book and face-shape finder",
     "Home, Services & prices, Meet Lee, Work gallery, Reviews, Visit, Policies",
     "Premium editorial design, phone + desktop, accessibility (WCAG 2.2 AA)",
     "Google Maps, call / text buttons, SEO and social sharing",
@@ -28,6 +27,7 @@ export const FEATURES: Feature[] = [
   { id: "deposits", name: "Deposits & card payments", price: 300, monthly: "Stripe 2.9% + 30¢", group: "Revenue", summary: "$20 deposit on color and long visits, Apple / Google Pay, no-show protection.", where: ["/book"] },
   { id: "after-hours", name: "After-hours requests", price: 120, group: "Clients", summary: "Clients ask for evenings or early mornings; Lee approves or offers other times.", where: ["/book/request", "/owner/requests"] },
   { id: "waitlist", name: "Smart waitlist", price: 180, group: "Clients", summary: "Clients pick days and times; first match gets a text when a slot opens.", where: ["/book/waitlist", "/owner/requests"] },
+  { id: "whatsapp", name: "WhatsApp booking bot", price: 400, monthly: "WhatsApp Business Platform fees (chats the client starts are free)", group: "Clients", summary: "Answers prices, hours and parking on WhatsApp with tap-to-reply buttons, takes booking requests in four messages and hands any chat to Lee.", where: ["WhatsApp", "/book"] },
   { id: "accounts", name: "Client accounts", price: 350, group: "Clients", summary: "Password-free sign-in by text code, upcoming visits, reschedule, cancel, rebook, history.", where: ["/account"] },
   { id: "consultation", name: "Consultation & patch-test forms", price: 120, group: "Clients", summary: "Hair history, allergies, inspiration photos and patch-test reminders for first color.", where: ["/book"] },
   { id: "messaging", name: "Client messaging inbox", price: 200, group: "Clients", summary: "Two-way messages between clients and the salon, in the account and the owner app.", where: ["/account/messages", "/owner/messages"] },
@@ -47,9 +47,12 @@ export const featureById = (id: string) => FEATURES.find((f) => f.id === id);
 export const showPriceTags = () => (process.env.NEXT_PUBLIC_SHOW_PRICE_TAGS ?? "true") !== "false";
 
 // ── Which add-ons are live ──
-// NEXT_PUBLIC_FEATURES is a comma list of add-on ids ("booking,photo-manager") or "all". Unset means the base website only:
+// NEXT_PUBLIC_FEATURES is a comma list of add-on ids ("booking,photo-manager") or "all". Unset means the base website plus DEFAULT_ON:
 // every add-on's pages, links, tags and APIs switch off together, and the code stays in place to switch back on.
-const LIVE = (process.env.NEXT_PUBLIC_FEATURES ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+// add-ons that are live when NEXT_PUBLIC_FEATURES is not set at all
+const DEFAULT_ON = ["whatsapp"];
+const RAW = process.env.NEXT_PUBLIC_FEATURES;
+const LIVE = RAW === undefined ? DEFAULT_ON : RAW.split(",").map((s) => s.trim()).filter(Boolean);
 export const isOn = (id: string) => LIVE.includes("all") || LIVE.includes(id);
 
 // the add-on behind each route (a route is off when ANY add-on it sits under is off)
@@ -59,7 +62,9 @@ export const ROUTE_FEATURES: [string, string][] = [
   ["/owner", "owner-app"], ["/owner/photos", "photo-manager"], ["/owner/money", "earnings"], ["/owner/website", "edit-by-text"],
   ["/owner/hours", "setup"], ["/owner/menu", "setup"], ["/owner/rules", "setup"], ["/owner/messages", "messaging"],
   ["/owner/orders", "shop"], ["/owner/reviews", "reviews"],
-  ["/api/assistant", "assistant"], ["/api/my-data", "accounts"],
+  ["/api/assistant", "assistant"], ["/api/my-data", "accounts"], ["/api/whatsapp", "whatsapp"],
+  // creative extras, off unless named: the try-on studio and the caricature look book
+  ["/try-on", "try-on"], ["/api/tryon", "try-on"], ["/account/looks", "try-on"], ["/looks", "look-book"],
 ];
 export const routeOn = (href: string) => {
   const p = href.split(/[?#]/)[0];

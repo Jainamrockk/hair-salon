@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { routeOn } from "@/lib/features";
 
-const ITEMS = [["/account", "Appointments"], ["/account/looks", "Saved looks"], ["/account/orders", "Orders & gift cards"], ["/account/messages", "Messages"], ["/account/settings", "Settings"]];
+const ITEMS: string[][] = [["/account", "Appointments"], ["/account/looks", "Saved looks"], ["/account/orders", "Orders & gift cards"], ["/account/messages", "Messages"], ["/account/settings", "Settings"]].filter(([h]) => routeOn(h));
 export default function AccountNav() {
   const p = usePathname();
   return (

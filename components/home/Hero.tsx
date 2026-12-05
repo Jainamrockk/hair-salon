@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { routeOn } from "@/lib/features";
+import { isOn, routeOn } from "@/lib/features";
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { CursorSparkles } from "@/components/CursorSparkles";
@@ -31,7 +31,7 @@ export default function Hero({ title, lead, shots, openings, tag }: { title: str
     <section ref={ref} className="relative min-h-[100svh] overflow-hidden pt-24">
       <div className="absolute inset-0 pin-spot" />
       <HairCanvas className="absolute inset-0 h-full w-full opacity-80" />
-      <CursorSparkles />
+      {isOn("playful") && <CursorSparkles />}
 
       <div className="relative z-10 mx-auto grid min-h-[calc(100svh-6rem)] max-w-[1600px] items-center gap-10 px-5 pb-16 md:px-10 lg:grid-cols-[1.05fr_1fr]">
         <motion.div style={{ opacity: fade }} className="order-2 lg:order-1">

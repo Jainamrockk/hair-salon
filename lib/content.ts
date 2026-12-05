@@ -25,6 +25,9 @@ export const SALON = {
   ],
 };
 
+// the salon's WhatsApp (the bot answers here); set NEXT_PUBLIC_WHATSAPP_NUMBER if it differs from the salon phone
+export const WHATSAPP_NUMBER = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "12084665500").replace(/\D/g, "");
+export const waLink = (text = "") => `https://wa.me/${WHATSAPP_NUMBER}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 export const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(SALON.mapsQuery)}`;
 export const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(SALON.mapsQuery)}&z=15&output=embed`;
 

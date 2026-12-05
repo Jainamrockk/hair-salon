@@ -7,7 +7,7 @@ import { one } from "@/lib/db";
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
 import { isOn } from "@/lib/features";
-import { DAY_LABEL, SALON } from "@/lib/content";
+import { DAY_LABEL, SALON, waLink } from "@/lib/content";
 import { getHours } from "@/lib/data";
 import { fmtMin, hhmmToMin, localDate, weekdayKey } from "@/lib/time";
 
@@ -40,6 +40,7 @@ async function BookByPhone() {
   const today = weekdayKey(localDate());
   const order = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
   const ways = [
+    ...(isOn("whatsapp") ? [{ k: "WhatsApp", v: "Book in a chat", href: waLink("Hi! I'd like to book."), note: "Pick a service and a time in four quick messages — Lee confirms right there." }] : []),
     { k: "Call", v: SALON.phone, href: SALON.phoneHref, note: "Lee answers between clients — leave a message and Lee will call you back." },
     { k: "Text", v: SALON.phone, href: SALON.smsHref, note: "Send a photo of your hair and what you're dreaming of." },
     { k: "Email", v: SALON.email, href: `mailto:${SALON.email}`, note: "For gifts, events and anything that needs a longer note." },
@@ -66,7 +67,7 @@ async function BookByPhone() {
           </div>
           <div className="card p-8">
             <p className="eyebrow mb-4">Before you call</p>
-            <p className="text-taupe">Browse <Link href="/services" className="underline">services &amp; prices</Link>, or see yourself in a new cut first with the free <Link href="/try-on" className="underline">virtual try-on</Link>.</p>
+            <p className="text-taupe">Browse <Link href="/services" className="underline">services &amp; prices</Link>{isOn("try-on") ? <>, or see yourself in a new cut first with the free <Link href="/try-on" className="underline">virtual try-on</Link></> : <> and see Lee&apos;s <Link href="/work" className="underline">recent work</Link></>}.</p>
           </div>
         </div>
       </div>

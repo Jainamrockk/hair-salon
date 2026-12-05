@@ -3,6 +3,7 @@ import Footer from "@/components/Footer";
 import Assistant from "@/components/Assistant";
 import FeatureTag from "@/components/FeatureTag";
 import Loader from "@/components/Loader";
+import WhatsAppButton from "@/components/WhatsAppButton";
 import ScissorCursor from "@/components/hair/ScissorCursor";
 import { getSite } from "@/lib/data";
 import { clientId } from "@/lib/auth";
@@ -24,8 +25,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       {site.holidayNote ? <div className="border-b border-gold/30 bg-gold/10 text-center text-sm py-2.5 px-4 text-gold">{site.holidayNote}</div> : null}
       <main id="main">{children}</main>
       {design ? <DesignFooter /> : <Footer />}
-      {design ? null : <ScissorCursor />}
+      {design || !isOn("playful") ? null : <ScissorCursor />}
       {isOn("assistant") ? <Assistant tag={<FeatureTag id="assistant" />} /> : null}
+      {isOn("whatsapp") && !isOn("assistant") ? <WhatsAppButton design={design} /> : null}
     </>
   );
 }

@@ -53,7 +53,7 @@ export default function DesignHome({ title, lead, photos, work, openings, servic
               <div className="d-rise space-y-6" style={{ animationDelay: "240ms" }}>
                 <div className="flex flex-wrap gap-3"><Link href="/book" className="btn-dark">Book an appointment</Link><Link href="/services" className="btn-ghost">See services and prices</Link></div>
                 <ul className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium text-[#15130F]">
-                  {(isOn("booking") ? ["No account needed", "Text reminders", "After-hours slots"] : ["Every price up front", "Free virtual try-on", "34 years behind the chair"]).map((t) => <li key={t} className="flex items-center gap-2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A46" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M5 12l5 5L20 7" /></svg>{t}</li>)}
+                  {(isOn("booking") ? ["No account needed", "Text reminders", "After-hours slots"] : ["Every price up front", "Cuts, colour & barbering", "34 years behind the chair"]).map((t) => <li key={t} className="flex items-center gap-2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1E7A46" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M5 12l5 5L20 7" /></svg>{t}</li>)}
                 </ul>
               </div>
             </div>

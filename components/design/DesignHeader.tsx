@@ -8,7 +8,7 @@ import UiToggle from "@/components/UiToggle";
 import { SALON } from "@/lib/content";
 
 const NAV = [["/services", "Services"], ["/about", "Meet Lee"], ["/work", "Work"], ["/shop", "Shop"], ["/gift-cards", "Gift cards"], ["/visit", "Visit"]].filter(navOn);
-const MORE = [["/looks", "Look book"], ["/try-on", "Virtual try-on"], ["/reviews", "Reviews"]];
+const MORE = [["/looks", "Look book"], ["/try-on", "Virtual try-on"], ["/reviews", "Reviews"]].filter(navOn);
 const mono = "font-mono text-[11px] font-medium tracking-[0.08em] uppercase";
 
 /** Header from the design file: the special bar in ink, then a white sticky bar — wordmark, navigation, phone, Book. */
@@ -39,7 +39,7 @@ export default function DesignHeader({ announcement, signedIn }: { announcement?
             <a href={SALON.phoneHref} className="hidden 2xl:flex whitespace-nowrap items-center gap-2 text-[15px] font-semibold text-[#15130F] hover:text-[#C8102E]">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z" /></svg>{SALON.phone}
             </a>
-            <Link href="/try-on" className="hidden xl:inline whitespace-nowrap text-[15px] font-medium text-[#15130F] hover:text-[#C8102E]">Try-on</Link>
+            {routeOn("/try-on") && <Link href="/try-on" className="hidden xl:inline whitespace-nowrap text-[15px] font-medium text-[#15130F] hover:text-[#C8102E]">Try-on</Link>}
             {routeOn("/account") && <Link href="/account" className="hidden md:inline whitespace-nowrap text-[15px] font-medium text-[#15130F] hover:text-[#C8102E]">{signedIn ? "Account" : "Sign in"}</Link>}
             <Link href="/book" className="btn-dark !min-h-[48px] hidden sm:inline-flex">Book an appointment</Link>
             <button className="xl:hidden p-2 -mr-2 text-[#15130F]" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="Menu">

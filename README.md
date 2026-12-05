@@ -28,7 +28,7 @@ Uploads are resized in the browser (longest side 1800px, JPEG) and stored in Pos
 ### Add-on price tags
 The premium base website is one price. **Every feature beyond it has an `Add-on · $X` tag** wherever it appears on the site. All prices are in one file, `lib/features.ts`. To hide the tags once the client has chosen, set `NEXT_PUBLIC_SHOW_PRICE_TAGS=false`.
 
-**Add-ons are off by default.** With `NEXT_PUBLIC_FEATURES` unset the site runs as the base website only: shop, gift cards, accounts, online booking, waitlist, after-hours requests, the AI assistant and the owner app are closed (their pages redirect, their links and tags disappear, and "Book" becomes a call / text / email page). Switch any back on with a comma list of ids from `lib/features.ts`, e.g. `NEXT_PUBLIC_FEATURES=booking,owner-app,photo-manager`, or `NEXT_PUBLIC_FEATURES=all`, then rebuild. The code is all still there.
+**Add-ons are off by default** (except the WhatsApp bot). With `NEXT_PUBLIC_FEATURES` unset the site runs as the base website plus the WhatsApp bot; the try-on studio, the caricature look book and the scissor cursor are off too. Also closed: shop, gift cards, accounts, online booking, waitlist, after-hours requests, the AI assistant and the owner app are closed (their pages redirect, their links and tags disappear, and "Book" becomes a call / text / email page). Switch any back on with a comma list of ids from `lib/features.ts`, e.g. `NEXT_PUBLIC_FEATURES=booking,owner-app,photo-manager`, or `NEXT_PUBLIC_FEATURES=all`, then rebuild. The code is all still there.
 
 ## Run locally
 ```bash
@@ -46,3 +46,9 @@ Demo client: sign in at `/account` with `(208) 555-0142`. The text code appears 
 3. Deploy. On the first request the app creates its tables and adds the sample data by itself. No migration step is needed.
 
 Optional add-on keys: `ANTHROPIC_API_KEY` (AI assistant), `TWILIO_*` (texts), `STRIPE_SECRET_KEY` (payments). Without these keys, each of those features runs in a clearly labelled demo mode.
+
+## WhatsApp bot
+
+`/api/whatsapp` is a webhook for the WhatsApp Business Platform (Meta Cloud API). Clients message the salon's WhatsApp and the bot answers prices, hours and parking with tap-to-reply buttons, takes a booking request in three steps (service → day & time → name, saved to `requests`), and hands any chat to Lee on "LEE" (it then stays quiet for 12 hours). Lee gets each request and hand-off on their own WhatsApp (`WHATSAPP_OWNER_NUMBER`). With `ANTHROPIC_API_KEY` and the `assistant` add-on on, free-form questions are answered by Claude.
+
+Setup: create a Meta app with WhatsApp, add the salon number, then set `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_APP_SECRET` and `WHATSAPP_VERIFY_TOKEN` in Vercel. In Meta → WhatsApp → Configuration, set the callback URL to `https://<site>/api/whatsapp` with the same verify token and subscribe to `messages`. Without a token the webhook runs in demo mode and echoes the replies it would send.

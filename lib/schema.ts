@@ -46,4 +46,7 @@ CREATE TABLE IF NOT EXISTS media (
   id SERIAL PRIMARY KEY, name TEXT NOT NULL, mime TEXT NOT NULL, data_b64 TEXT NOT NULL,
   width INT, height INT, bytes INT, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
 CREATE TABLE IF NOT EXISTS otp_codes (phone TEXT PRIMARY KEY, code TEXT NOT NULL, expires_at TIMESTAMPTZ NOT NULL);
+-- WhatsApp bot: one conversation state per number, and the message ids already answered (Meta retries webhooks)
+CREATE TABLE IF NOT EXISTS wa_sessions (wa_id TEXT PRIMARY KEY, step TEXT, data JSONB NOT NULL DEFAULT '{}'::jsonb, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());
+CREATE TABLE IF NOT EXISTS wa_seen (id TEXT PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT NOW());
 `;

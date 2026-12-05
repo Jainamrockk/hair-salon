@@ -111,15 +111,15 @@ export default async function Home() {
       </section>
 
       {/* The look book: the caricature cast */}
-      <section className="theme-pearl relative overflow-hidden">
+      {isOn("look-book") && <section className="theme-pearl relative overflow-hidden">
         <div className="container-x py-28">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div><p className="text-taupe">The look book</p><Reveal><h2 className="h2 mt-3 max-w-2xl">Meet the regulars.</h2></Reveal><p className="mt-4 text-taupe max-w-xl">Eight characters, eight signature cuts. Re-colour them with the shade chart — then try your favourite on your own photo.</p></div>
-            <div className="flex gap-3"><Link href="/looks" className="btn-dark">All twelve looks</Link><Link href="/try-on?mode=style" className="btn-ghost">Hairstyle try-on</Link></div>
+            <div className="flex gap-3"><Link href="/looks" className="btn-dark">All twelve looks</Link>{isOn("try-on") && <Link href="/try-on?mode=style" className="btn-ghost">Hairstyle try-on</Link>}</div>
           </div>
           <LookBook limit={8} compact />
         </div>
-      </section>
+      </section>}
 
       {/* Prices, up front */}
       <section className="container-x py-32 md:py-40 grid lg:grid-cols-12 gap-14">
@@ -219,14 +219,14 @@ export default async function Home() {
       </section>
 
       {/* Try-on and gift card, two vitrines */}
-      <section className={`container-x py-32 grid gap-6 ${isOn("gift-cards") ? "lg:grid-cols-2" : ""}`}>
-        <Reveal className="rounded-[28px] plinth p-10 md:p-14 min-h-[520px] flex flex-col overflow-hidden relative">
+      {(isOn("try-on") || isOn("gift-cards")) && <section className={`container-x py-32 grid gap-6 ${isOn("try-on") && isOn("gift-cards") ? "lg:grid-cols-2" : ""}`}>
+        {isOn("try-on") && <Reveal className="rounded-[28px] plinth p-10 md:p-14 min-h-[520px] flex flex-col overflow-hidden relative">
           <div className="flex justify-between items-start"><p className="text-taupe">Virtual try-on</p><FeatureTag id="try-on" /></div>
           <h3 className="font-display text-5xl mt-6 max-w-sm">See the shade before the chair.</h3>
           <p className="mt-4 text-taupe max-w-sm">Upload a selfie, tap your hair, and preview copper, honey or espresso — then book that exact colour.</p>
           <div className="mt-auto flex items-end gap-2 pt-10">{CATEGORIES.slice(0, 7).map((c, i) => <span key={c.id} className="flex-1 rounded-t-full animate-float" style={{ background: c.hex, height: 70 + i * 14, animationDelay: `${i * 0.3}s`, boxShadow: "inset 0 1px 0 rgb(255 255 255 / .15)" }} />)}</div>
           <Link href="/try-on" className="btn-dark mt-8 self-start">Try a colour</Link>
-        </Reveal>
+        </Reveal>}
         {isOn("gift-cards") && <Reveal delay={0.12} className="rounded-[28px] plinth p-10 md:p-14 min-h-[520px] flex flex-col">
           <div className="flex justify-between items-start"><p className="text-taupe">Gift cards</p><FeatureTag id="gift-cards" /></div>
           <h3 className="font-display text-5xl mt-6 max-w-sm">Give a good hair day.</h3>
@@ -238,7 +238,7 @@ export default async function Home() {
           </div>
           <Link href="/gift-cards" className="btn-dark self-start">Send a gift card</Link>
         </Reveal>}
-      </section>
+      </section>}
 
       {/* The shelf */}
       {isOn("shop") && <section className="theme-pearl">
