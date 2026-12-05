@@ -27,7 +27,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       {design ? <DesignFooter /> : <Footer />}
       {design || !isOn("playful") ? null : <ScissorCursor />}
       {isOn("assistant") ? <Assistant tag={<FeatureTag id="assistant" />} /> : null}
-      {isOn("whatsapp") && !isOn("assistant") ? <WhatsAppButton design={design} /> : null}
+      {isOn("whatsapp") ? <WhatsAppButton design={design} left={isOn("assistant")} /> : null}
     </>
   );
 }
