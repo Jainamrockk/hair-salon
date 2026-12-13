@@ -9,6 +9,7 @@ import {
 } from "@/lib/data";
 import { localDate, localMinutes, localToUtc } from "@/lib/time";
 import { sendSms } from "@/lib/notify";
+import { isOn } from "@/lib/features";
 import { draftSiteChange, type SiteDraft } from "@/lib/edit-by-text";
 
 type Res<T = {}> = ({ ok: true } & T) | { ok: false; error: string };
@@ -110,7 +111,7 @@ export async function rescheduleAppointment(id: number, date: string, start: num
   if (!slots.includes(start) && !(await isOwner())) return { ok: false, error: "That time is no longer open." };
   await q(`UPDATE appointments SET starts_at = $2, ends_at = $3, status = 'confirmed' WHERE id = $1`,
     [id, localToUtc(date, start).toISOString(), localToUtc(date, start + dur).toISOString()]);
-  if (a.phone) await sendSms(a.phone, `Salon Ché: your visit has moved. See your account for details.`);
+  if (a.phone) await sendSms(a.phone, `Salon Ché: your visit has moved.${isOn("accounts") ? " See your account for details." : " Reply here with any questions."}`);
   revalidatePath("/account"); revalidatePath("/owner");
   return { ok: true };
 }

@@ -2,6 +2,7 @@ import "server-only";
 import { q, one } from "./db";
 import { DEFAULT_HOURS, DEFAULT_RULES, DEFAULT_SITE } from "./seed";
 import { addDays, hhmmToMin, localDate, localMinutes, localToUtc, weekdayKey } from "./time";
+import { isOn } from "./features";
 
 export type Service = { id: number; category: string; name: string; note: string | null; duration_min: number; price_cents: number; price_label: string | null; active: boolean; sort: number };
 export type Hours = typeof DEFAULT_HOURS;
@@ -90,6 +91,7 @@ export async function nextOpenings(count = 3, duration = 45) {
 }
 
 export function depositFor(rules: Rules, services: Service[]) {
+  if (!isOn("deposits")) return 0;
   const dur = services.reduce((a, s) => a + s.duration_min, 0);
   const needs = dur >= rules.depositMinMinutes || services.some((s) => rules.depositCategories.includes(s.category));
   return needs ? rules.depositCents : 0;

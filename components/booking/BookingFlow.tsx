@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import SlotPicker, { fmtMin, prettyDate } from "./SlotPicker";
 import { createBooking } from "@/app/actions";
+import { isOn } from "@/lib/features";
 
 type Svc = { id: number; category: string; name: string; note: string | null; duration_min: number; price_cents: number; price_label: string | null };
 type Cat = { id: string; name: string; shade: string; shadeName: string; hex: string; ink: string };
@@ -34,7 +35,7 @@ export default function BookingFlow({ services, categories, rules, initial, tags
   const chosen = useMemo(() => ids.map((i) => services.find((s) => s.id === i)!).filter(Boolean), [ids, services]);
   const minutes = chosen.reduce((a, s) => a + s.duration_min, 0);
   const total = chosen.reduce((a, s) => a + s.price_cents, 0);
-  const deposit = chosen.length && (minutes >= rules.depositMinMinutes || chosen.some((s) => rules.depositCategories.includes(s.category))) ? rules.depositCents : 0;
+  const deposit = isOn("deposits") && chosen.length && (minutes >= rules.depositMinMinutes || chosen.some((s) => rules.depositCategories.includes(s.category))) ? rules.depositCents : 0;
   const isColor = chosen.some((s) => ["color", "highlights"].includes(s.category) || /color|highlight/i.test(s.name));
   const toggle = (id: number) => setIds((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x, id]));
   const up = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
@@ -48,7 +49,7 @@ export default function BookingFlow({ services, categories, rules, initial, tags
     if (step === 2) {
       if (f.phone.replace(/\D/g, "").length < 10) return setErr("Enter your 10-digit mobile number.");
       if (!f.first.trim()) return setErr("Add your first name.");
-      if (isColor && !f.firstColor) return setErr("Let us know if you've had color with Lee before.");
+      if (isOn("consultation") && isColor && !f.firstColor) return setErr("Let us know if you've had color with Lee before.");
     }
     if (step === 3) return submit();
     setStep(step + 1);
@@ -74,7 +75,7 @@ export default function BookingFlow({ services, categories, rules, initial, tags
       <p className="eyebrow-gold">Booking paused</p>
       <h1 className="h1 mt-4">Back <em>very soon.</em></h1>
       <p className="lead mt-6">Lee has paused online booking for a few days. Text 208-466-5500 and you&apos;ll get a reply personally.</p>
-      <Link href="/book/waitlist" className="btn-dark mt-8">Join the waitlist</Link>
+      {isOn("waitlist") ? <Link href="/book/waitlist" className="btn-dark mt-8">Join the waitlist</Link> : <a href="sms:+12084665500" className="btn-dark mt-8">Text Lee</a>}
     </div>
   );
 
@@ -134,10 +135,13 @@ export default function BookingFlow({ services, categories, rules, initial, tags
                   <div className="flex justify-between gap-2"><p className="font-display text-2xl">Need an evening or early morning?</p>{tags["after-hours"]}</div>
                   <p className="text-sm text-taupe mt-2">Request an after-hours time. Lee replies by text.</p>
                 </Link>
-                <Link href={`/book/waitlist?service=${encodeURIComponent(chosen.map((s) => s.name).join(" + "))}&min=${minutes}`} className="card p-6 hover:border-noir transition block">
+                {isOn("waitlist") ? <Link href={`/book/waitlist?service=${encodeURIComponent(chosen.map((s) => s.name).join(" + "))}&min=${minutes}`} className="card p-6 hover:border-noir transition block">
                   <div className="flex justify-between gap-2"><p className="font-display text-2xl">Nothing here fits?</p>{tags["waitlist"]}</div>
                   <p className="text-sm text-taupe mt-2">Join the waitlist and get a text when a slot opens.</p>
-                </Link>
+                </Link> : <a href="sms:+12084665500" className="card p-6 hover:border-noir transition block">
+                  <p className="font-display text-2xl">Nothing here fits?</p>
+                  <p className="text-sm text-taupe mt-2">Text Lee at 208-466-5500 and you&apos;ll get a time that works.</p>
+                </a>}
               </div>
             </section>
           )}
@@ -156,18 +160,18 @@ export default function BookingFlow({ services, categories, rules, initial, tags
                 <div><label className="label" htmlFor="em">Email <span className="normal-case tracking-normal font-normal">(optional — for your receipt)</span></label><input id="em" type="email" autoComplete="email" className="input" value={f.email} onChange={(e) => up("email", e.target.value)} /></div>
               </div>
               <div className="card p-6 md:p-8 bg-white space-y-5">
-                <div className="flex justify-between items-start gap-3"><p className="font-display text-2xl">For Lee — your consultation</p>{tags["consultation"]}</div>
+                <div className="flex justify-between items-start gap-3"><p className="font-display text-2xl">{isOn("consultation") ? "For Lee — your consultation" : "A note for Lee"}</p>{tags["consultation"]}</div>
                 <div><label className="label" htmlFor="nt">Anything Lee should know? <span className="normal-case tracking-normal font-normal">(optional)</span></label>
                   <textarea id="nt" rows={3} className="input" value={f.notes} onChange={(e) => up("notes", e.target.value)} placeholder="Growing out old highlights. I'd like to go a little darker for winter." /></div>
-                <div>
+                {isOn("consultation") && <div>
                   <p className="label">Inspiration photos <span className="normal-case tracking-normal font-normal">(optional, up to 3)</span></p>
                   <label className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-sand p-6 cursor-pointer hover:border-gold text-taupe text-sm">
                     <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { const fl = Array.from(e.target.files || []).slice(0, 3); setPhotos(fl.map((x) => URL.createObjectURL(x))); }} />
                     <span className="font-semibold text-noir">Add photos</span>JPG or PNG
                   </label>
                   {photos.length ? <div className="flex gap-3 mt-3">{photos.map((p) => <img key={p} src={p} alt="Inspiration" className="h-20 w-20 rounded-xl object-cover" />)}</div> : null}
-                </div>
-                {isColor && (
+                </div>}
+                {isOn("consultation") && isColor && (
                   <div>
                     <p className="label">Have you had color with Lee before?</p>
                     <div className="flex gap-2">{[["yes", "Yes"], ["no", "No, this is my first"]].map(([v, l]) => <button type="button" key={v} onClick={() => up("firstColor", v)} className={`chip ${f.firstColor === v ? "chip-on" : "bg-white"}`}>{l}</button>)}</div>

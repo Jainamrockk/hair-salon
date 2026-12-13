@@ -5,6 +5,7 @@ import { clientId } from "@/lib/auth";
 import { SALON, directionsUrl } from "@/lib/content";
 import { fmtDate, fmtTime, money } from "@/lib/time";
 import { icsHref } from "@/lib/ics";
+import { isOn } from "@/lib/features";
 
 export const metadata = { title: "You're booked" };
 
@@ -33,12 +34,13 @@ export default async function Confirmed({ params }: { params: Promise<{ id: stri
         <div className="mt-8 flex flex-wrap gap-3">
           <a href={icsHref(a)} download="salon-che.ics" className="btn-gold btn-sm">Add to calendar</a>
           <a href={directionsUrl} target="_blank" rel="noreferrer" className="btn-ghost btn-sm">Directions</a>
-          <Link href="/account" className="btn-ghost btn-sm">Manage visit</Link>
+          {isOn("accounts") ? <Link href="/account" className="btn-ghost btn-sm">Manage visit</Link> : <a href={SALON.smsHref} className="btn-ghost btn-sm">Text to change</a>}
         </div>
       </div>
       <div className="max-w-2xl mx-auto mt-8 grid sm:grid-cols-2 gap-4">
         <div className="card p-6"><p className="font-display text-2xl">Before you come</p><p className="text-sm text-taupe mt-2">Arrive with dry, brushed hair for color. Bring inspiration photos. Free parking out front.</p></div>
-        <div className="card p-6"><p className="font-display text-2xl">Take the shine home</p><p className="text-sm text-taupe mt-2">Reserve Lee&apos;s favourite oils and masks to pick up at your visit.</p><Link href="/shop" className="link-arrow mt-3">Shop →</Link></div>
+        {isOn("shop") ? <div className="card p-6"><p className="font-display text-2xl">Take the shine home</p><p className="text-sm text-taupe mt-2">Reserve Lee&apos;s favourite oils and masks to pick up at your visit.</p><Link href="/shop" className="link-arrow mt-3">Shop →</Link></div>
+          : <div className="card p-6"><p className="font-display text-2xl">Need to change it?</p><p className="text-sm text-taupe mt-2">Call or text {SALON.phone} as early as you can and Lee will find you a new time.</p><a href={SALON.smsHref} className="link-arrow mt-3">Text Lee →</a></div>}
       </div>
     </section>
   );

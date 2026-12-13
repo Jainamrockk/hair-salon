@@ -49,9 +49,9 @@ export const showPriceTags = () => (process.env.NEXT_PUBLIC_SHOW_PRICE_TAGS ?? "
 // ── Which add-ons are live ──
 // NEXT_PUBLIC_FEATURES is a comma list of add-on ids ("booking,photo-manager") or "all". Unset means DEFAULT_ON below;
 // every add-on's pages, links, tags and APIs switch off together, and the code stays in place to switch back on.
-// Unset: every add-on in the price list is live (booking, accounts, owner app, WhatsApp…); the creative extras
-// (try-on, look book, playful cursor) stay off unless named or "all" is used.
-const DEFAULT_ON = FEATURES.map((f) => f.id);
+// Unset: the essentials package below. Everything else (deposits, accounts, AI assistant, shop, loyalty, try-on…)
+// stays off until named or "all" is used.
+const DEFAULT_ON = ["booking", "sms", "after-hours", "whatsapp", "gift-cards", "owner-app", "setup", "photo-manager"];
 const RAW = process.env.NEXT_PUBLIC_FEATURES;
 const LIVE = RAW === undefined ? DEFAULT_ON : RAW.split(",").map((s) => s.trim()).filter(Boolean);
 export const isOn = (id: string) => LIVE.includes("all") || LIVE.includes(id);

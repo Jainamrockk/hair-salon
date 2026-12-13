@@ -28,7 +28,7 @@ Uploads are resized in the browser (longest side 1800px, JPEG) and stored in Pos
 ### Add-on price tags
 The premium base website is one price. **Every feature beyond it has an `Add-on · $X` tag** wherever it appears on the site. All prices are in one file, `lib/features.ts`. To hide the tags once the client has chosen, set `NEXT_PUBLIC_SHOW_PRICE_TAGS=false`.
 
-**All add-ons are live by default** (booking, deposits, waitlist, accounts, shop, gift cards, AI assistant, owner app, WhatsApp bot…). The try-on studio, the caricature look book and the scissor cursor are switched off. To trim the site, set `NEXT_PUBLIC_FEATURES` to a comma list of ids from `lib/features.ts` (e.g. `booking,owner-app,whatsapp`), an empty value for the base website only, or `all` to bring the try-on and look book back too, then rebuild. Switched-off add-ons keep their code; their pages redirect and their links and tags disappear.
+**Essentials package by default.** With `NEXT_PUBLIC_FEATURES` unset these add-ons are live: online booking, SMS confirmations, after-hours requests, the WhatsApp bot, gift cards, the owner app, self-serve setup and the photo manager. Off: deposits, waitlist, client accounts, consultation forms, messaging, shop, loyalty, Google reviews, the AI assistant, earnings, edit-by-text, the try-on studio, the look book and the playful cursor. Set `NEXT_PUBLIC_FEATURES` to a comma list of ids from `lib/features.ts`, an empty value for the base website only, or `all`, then rebuild. Switched-off add-ons keep their code; their pages redirect and their links and tags disappear.
 
 ## Run locally
 ```bash
