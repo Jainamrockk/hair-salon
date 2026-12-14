@@ -4,6 +4,7 @@ import FeatureTag from "@/components/FeatureTag";
 import { q } from "@/lib/db";
 import { fmtPhone } from "@/lib/data";
 import { fmtDate, fmtTime } from "@/lib/time";
+import { isOn } from "@/lib/features";
 
 export const metadata = { title: "Requests" };
 type R = { id: number; kind: string; name: string; phone: string; service: string | null; preferred: string | null; days: string[] | null; times: string[] | null; notes: string | null; status: string; created_at: string };
@@ -30,7 +31,7 @@ export default async function Requests() {
   return (
     <>
       <OwnerHeader title="Requests" />
-      <div className="space-y-12">{section("after_hours", "After-hours requests", "after-hours")}{section("waitlist", "Waitlist", "waitlist")}</div>
+      <div className="space-y-12">{isOn("whatsapp") && section("whatsapp", "From WhatsApp", "whatsapp")}{isOn("after-hours") && section("after_hours", "After-hours requests", "after-hours")}{isOn("waitlist") && section("waitlist", "Waitlist", "waitlist")}</div>
     </>
   );
 }

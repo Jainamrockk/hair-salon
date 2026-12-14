@@ -3,6 +3,7 @@ import { OwnerHeader, Panel, Pill, Stat } from "@/components/owner/ui";
 import { categoryById } from "@/lib/content";
 import { dayStats, getSlots, fmtPhone } from "@/lib/data";
 import { q } from "@/lib/db";
+import { isOn } from "@/lib/features";
 import { fmtDateStr, fmtDuration, fmtMin, fmtTime, localDate, money } from "@/lib/time";
 
 export const metadata = { title: "Today" };
@@ -11,9 +12,9 @@ export default async function Today() {
   const { appts, booked } = await dayStats(today);
   const [open30, reqs, revs, msgs] = await Promise.all([
     getSlots(today, 30),
-    q<{ id: number; kind: string; name: string; service: string; preferred: string | null }>(`SELECT * FROM requests WHERE status = 'new' ORDER BY created_at DESC LIMIT 3`),
+    q<{ id: number; kind: string; name: string; service: string; preferred: string | null }>(`SELECT * FROM requests WHERE status = 'new' AND kind = ANY($1) ORDER BY created_at DESC LIMIT 3`, [[["whatsapp", "whatsapp"], ["after-hours", "after_hours"], ["waitlist", "waitlist"]].filter(([f]) => isOn(f)).map(([, k]) => k)]),
     q<{ id: number; author: string; rating: number }>(`SELECT id, author, rating FROM reviews WHERE reply IS NULL ORDER BY created_at DESC LIMIT 3`),
-    q<{ client_id: number; first_name: string; body: string }>(`SELECT DISTINCT ON (m.client_id) m.client_id, c.first_name, m.body FROM messages m JOIN clients c ON c.id = m.client_id WHERE m.sender = 'client' AND NOT m.read ORDER BY m.client_id, m.created_at DESC`),
+    q<{ client_id: number; first_name: string; body: string }>(`SELECT DISTINCT ON (m.client_id) m.client_id, c.first_name, m.body FROM messages m JOIN clients c ON c.id = m.client_id WHERE m.sender = 'client' AND NOT m.read ORDER BY m.client_id, m.created_at DESC`).then((r) => (isOn("messaging") ? r : [])),
   ]);
   const pending = appts.filter((a) => a.status === "pending");
   const nowMs = Date.now();
@@ -57,7 +58,7 @@ export default async function Today() {
               <div className="flex gap-2 mt-3"><a href={`sms:+1${a.phone}`} className="btn-dark btn-sm">Text now</a><Link href={`/owner/appointments/${a.id}`} className="btn-ghost btn-sm">Open</Link></div>
             </Panel>
           ))}
-          {reqs.length ? <Panel className="p-5"><p className="font-semibold">{reqs.length} booking request{reqs.length > 1 ? "s" : ""}</p>{reqs.map((r) => <p key={r.id} className="text-sm text-taupe">{r.name} · {r.service} · {r.kind === "after_hours" ? r.preferred : "waitlist"}</p>)}<Link href="/owner/requests" className="btn-ghost btn-sm mt-3">Review</Link></Panel> : null}
+          {reqs.length ? <Panel className="p-5"><p className="font-semibold">{reqs.length} booking request{reqs.length > 1 ? "s" : ""}</p>{reqs.map((r) => <p key={r.id} className="text-sm text-taupe">{r.name} · {r.service} · {r.kind === "waitlist" ? "waitlist" : r.kind === "whatsapp" ? `WhatsApp · ${r.preferred}` : r.preferred}</p>)}<Link href="/owner/requests" className="btn-ghost btn-sm mt-3">Review</Link></Panel> : null}
           {revs.length ? <Panel className="p-5"><p className="font-semibold">{revs.length} review{revs.length > 1 ? "s" : ""} to thank</p><p className="text-sm text-taupe">{revs.map((r) => `${r.author} ${"★".repeat(r.rating)}`).join(" · ")}</p><Link href="/owner/reviews" className="btn-ghost btn-sm mt-3">Reply</Link></Panel> : null}
           {msgs.map((m) => <Panel key={m.client_id} className="p-5"><p className="font-semibold">Message from {m.first_name}</p><p className="text-sm text-taupe line-clamp-2">“{m.body}”</p><Link href={`/owner/messages?c=${m.client_id}`} className="btn-ghost btn-sm mt-3">Reply</Link></Panel>)}
           {!pending.length && !reqs.length && !revs.length && !msgs.length && <Panel className="p-5 text-taupe">All caught up. ✦</Panel>}
