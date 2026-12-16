@@ -41,7 +41,7 @@ export default async function Today() {
                   <Link href={`/owner/appointments/${a.id}`} className="flex gap-4 items-stretch rounded-2xl border border-sand hover:border-noir p-4 transition">
                     <div className="w-20 shrink-0"><p className="font-display text-2xl leading-none">{fmtTime(a.starts_at).replace(/ [AP]M/, "")}</p><p className="text-xs text-taupe">{fmtTime(a.starts_at).slice(-2)}</p></div>
                     <span className="w-1.5 rounded-full" style={{ background: c.hex }} />
-                    <div className="flex-1 min-w-0"><p className="font-semibold">{a.first_name} {a.last_name}</p><p className="text-sm text-taupe truncate">{a.service_names}</p><p className="text-xs text-stone">{fmtDuration(mins)} · {money(a.total_cents)}</p></div>
+                    <div className="flex-1 min-w-0"><p className="font-semibold">{a.first_name} {a.last_name}{a.source === "whatsapp" ? <span className="ml-2 rounded-full bg-[#25D366]/15 text-[#128C7E] px-2 py-0.5 text-[11px] font-medium align-middle">WhatsApp</span> : null}</p><p className="text-sm text-taupe truncate">{a.service_names}</p><p className="text-xs text-stone">{fmtDuration(mins)} · {money(a.total_cents)}</p></div>
                     <div className="self-center"><Pill s={a.status} /></div>
                   </Link>
                 </li>

@@ -31,7 +31,7 @@ export default async function Requests() {
   return (
     <>
       <OwnerHeader title="Requests" />
-      <div className="space-y-12">{isOn("whatsapp") && section("whatsapp", "From WhatsApp", "whatsapp")}{isOn("after-hours") && section("after_hours", "After-hours requests", "after-hours")}{isOn("waitlist") && section("waitlist", "Waitlist", "waitlist")}</div>
+      <div className="space-y-12">{isOn("whatsapp") && rows.some((r) => r.kind === "whatsapp") && section("whatsapp", "From WhatsApp", "whatsapp")}{isOn("after-hours") && section("after_hours", "After-hours requests", "after-hours")}{isOn("waitlist") && section("waitlist", "Waitlist", "waitlist")}</div>
     </>
   );
 }

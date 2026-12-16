@@ -11,7 +11,7 @@ export type Site = typeof DEFAULT_SITE;
 export type Appointment = {
   id: number; client_id: number; starts_at: string; ends_at: string; status: string; service_ids: number[];
   service_names: string; category: string; total_cents: number; deposit_cents: number; paid_cents: number;
-  notes: string | null; first_color: boolean; first_name?: string; last_name?: string; phone?: string;
+  notes: string | null; first_color: boolean; source?: string; first_name?: string; last_name?: string; phone?: string;
 };
 
 async function setting<T>(key: string, fallback: T): Promise<T> {

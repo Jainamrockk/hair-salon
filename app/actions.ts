@@ -9,6 +9,7 @@ import {
 } from "@/lib/data";
 import { localDate, localMinutes, localToUtc } from "@/lib/time";
 import { sendSms } from "@/lib/notify";
+import { waSend } from "@/lib/whatsapp";
 import { isOn } from "@/lib/features";
 import { draftSiteChange, type SiteDraft } from "@/lib/edit-by-text";
 
@@ -266,8 +267,13 @@ export async function ownerSaveService(fd: FormData) {
 }
 export async function ownerRequestStatus(id: number, status: string) {
   await requireOwner();
-  const r = await one<{ phone: string; name: string }>(`UPDATE requests SET status = $2 WHERE id = $1 RETURNING phone, name`, [id, status]);
-  if (r && status === "approved") await sendSms(r.phone, `Salon Ché: Hi ${r.name}, Lee can take your after-hours visit. Reply YES to confirm.`);
+  const r = await one<{ phone: string; name: string; kind: string; service: string | null }>(`UPDATE requests SET status = $2 WHERE id = $1 RETURNING phone, name, kind, service`, [id, status]);
+  if (r && status === "approved") {
+    const first = r.name.split(" ")[0];
+    if (r.kind === "whatsapp") await waSend(digits(r.phone).length === 10 ? "1" + digits(r.phone) : r.phone.replace(/\D/g, ""), { kind: "text", body: `Hi ${first}! Lee can take your ${r.service ?? "visit"}. Reply here to confirm the time. 💛` });
+    else if (r.kind === "waitlist") await sendSms(r.phone, `Salon Ché: Hi ${first}, a time just opened up${r.service ? ` for ${r.service}` : ""}. Reply YES and Lee will hold it for you.`);
+    else await sendSms(r.phone, `Salon Ché: Hi ${first}, Lee can take your after-hours visit. Reply YES to confirm.`);
+  }
   revalidatePath("/owner/requests");
 }
 export async function ownerOfferTimes(id: number, text: string) {

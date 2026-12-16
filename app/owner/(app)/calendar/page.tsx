@@ -59,7 +59,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
                 {dayAppts.map((a) => { const c = categoryById(a.category); const mins = (new Date(a.ends_at).getTime() - new Date(a.starts_at).getTime()) / 60000; return (
                   <Link key={a.id} href={`/owner/appointments/${a.id}`} className={`absolute inset-x-1 rounded-lg p-2 text-[11px] leading-tight overflow-hidden shadow-sm hover:z-10 hover:shadow-soft transition ${a.status === "pending" ? "ring-2 ring-amber-400" : ""}`}
                     style={{ top: top(a.starts_at), height: Math.max(22, mins * PX - 2), background: c.hex, color: c.ink }}>
-                    <p className="font-bold">{fmtTime(a.starts_at)} · {a.first_name}</p><p className="opacity-80">{a.service_names}</p>
+                    <p className="font-bold">{fmtTime(a.starts_at)} · {a.first_name}{a.source === "whatsapp" ? " · WhatsApp" : ""}</p><p className="opacity-80">{a.service_names}</p>
                   </Link>
                 ); })}
                 {d === today && nowMin > START && nowMin < END && <div className="absolute inset-x-0 h-0.5 bg-rose z-20" style={{ top: (nowMin - START) * PX }}><span className="absolute -left-1 -top-1 h-2.5 w-2.5 rounded-full bg-rose" /></div>}

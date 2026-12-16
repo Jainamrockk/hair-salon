@@ -40,7 +40,7 @@ async function BookByPhone() {
   const today = weekdayKey(localDate());
   const order = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
   const ways = [
-    ...(isOn("whatsapp") ? [{ k: "WhatsApp", v: "Book in a chat", href: waLink("Hi! I'd like to book."), note: "Pick a service and a time in four quick messages — Lee confirms right there." }] : []),
+    ...(isOn("whatsapp") ? [{ k: "WhatsApp", v: "Book in a chat", href: waLink("Hi! I'd like to book."), note: "Pick a service, a day and an open time in a few taps — it goes straight into Lee's book." }] : []),
     { k: "Call", v: SALON.phone, href: SALON.phoneHref, note: "Lee answers between clients — leave a message and Lee will call you back." },
     { k: "Text", v: SALON.phone, href: SALON.smsHref, note: "Send a photo of your hair and what you're dreaming of." },
     { k: "Email", v: SALON.email, href: `mailto:${SALON.email}`, note: "For gifts, events and anything that needs a longer note." },
