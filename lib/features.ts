@@ -44,7 +44,8 @@ export const FEATURES: Feature[] = [
 ];
 
 export const featureById = (id: string) => FEATURES.find((f) => f.id === id);
-export const showPriceTags = () => (process.env.NEXT_PUBLIC_SHOW_PRICE_TAGS ?? "true") !== "false";
+// our add-on price tags and the /features price list; off unless NEXT_PUBLIC_SHOW_PRICE_TAGS=true
+export const showPriceTags = () => process.env.NEXT_PUBLIC_SHOW_PRICE_TAGS === "true";
 
 // ── Which add-ons are live ──
 // NEXT_PUBLIC_FEATURES is a comma list of add-on ids ("booking,photo-manager") or "all". Unset means DEFAULT_ON below;
@@ -69,6 +70,7 @@ export const ROUTE_FEATURES: [string, string][] = [
 ];
 export const routeOn = (href: string) => {
   const p = href.split(/[?#]/)[0];
+  if ((p === "/features" || p.startsWith("/features/")) && !showPriceTags()) return false;
   return ROUTE_FEATURES.every(([r, id]) => !(p === r || p.startsWith(r + "/")) || isOn(id));
 };
 /** for nav lists of [href, label] pairs */

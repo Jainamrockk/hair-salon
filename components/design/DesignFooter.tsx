@@ -48,7 +48,7 @@ export default async function DesignFooter() {
             <Link href="/policies#privacy" className="hover:text-white">Privacy</Link>
             <Link href="/policies#accessibility" className="hover:text-white">Accessibility</Link>
             <Link href="/policies" className="hover:text-white">Cancellation policy</Link>
-            <Link href="/features" className="hover:text-white">Features & pricing</Link>
+            {routeOn("/features") && <Link href="/features" className="hover:text-white">Features & pricing</Link>}
             {routeOn("/owner") && <Link href="/owner" className="hover:text-white">Owner login</Link>}
           </div>
         </div>

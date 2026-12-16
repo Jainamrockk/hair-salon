@@ -44,7 +44,7 @@ export default async function Footer() {
           <div className="flex flex-wrap gap-5">
             <Link href="/policies#privacy" className="link-luxe hover:text-noir">Privacy</Link>
             <Link href="/policies#accessibility" className="link-luxe hover:text-noir">Accessibility</Link>
-            <Link href="/features" className="link-luxe hover:text-noir">Features & pricing</Link>
+            {routeOn("/features") && <Link href="/features" className="link-luxe hover:text-noir">Features & pricing</Link>}
             {routeOn("/owner") && <Link href="/owner" className="link-luxe hover:text-noir">Owner login</Link>}
             <span>© {new Date().getFullYear()} Salon Ché</span>
           </div>

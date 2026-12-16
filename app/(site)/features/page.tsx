@@ -1,11 +1,13 @@
 import Link from "next/link";
 import PageHero from "@/components/PageHero";
-import { BASE_PACKAGE, FEATURES } from "@/lib/features";
+import { redirect } from "next/navigation";
+import { BASE_PACKAGE, FEATURES, showPriceTags } from "@/lib/features";
 
 export const metadata = { title: "Features & pricing", robots: { index: false } };
 const GROUP_TITLE = { Clients: "Client experience", Revenue: "Revenue", Owner: "Owner tools", Smart: "Smart & AI" } as const;
 
 export default function FeaturesPage() {
+  if (!showPriceTags()) redirect("/");
   const groups = ["Clients", "Revenue", "Owner", "Smart"] as const;
   const total = FEATURES.reduce((a, f) => a + f.price, 0);
   return (

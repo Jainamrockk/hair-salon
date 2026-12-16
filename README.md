@@ -26,7 +26,7 @@ Owner → **Photos** (`/owner/photos`) changes every photo on the site without c
 Uploads are resized in the browser (longest side 1800px, JPEG) and stored in Postgres. They are served from `/api/media/:id` with long-term caching, so no extra storage service is needed. The built-in photos live in `public/photos/` (Unsplash licence).
 
 ### Add-on price tags
-The premium base website is one price. **Every feature beyond it has an `Add-on · $X` tag** wherever it appears on the site. All prices are in one file, `lib/features.ts`. To hide the tags once the client has chosen, set `NEXT_PUBLIC_SHOW_PRICE_TAGS=false`.
+The premium base website is one price; every feature beyond it is an add-on, priced in one file, `lib/features.ts`. The `Add-on · $X` tags and the `/features` price list are hidden by default; set `NEXT_PUBLIC_SHOW_PRICE_TAGS=true` to show them while pitching.
 
 **Essentials package by default.** With `NEXT_PUBLIC_FEATURES` unset these add-ons are live: online booking, SMS confirmations, after-hours requests, the WhatsApp bot, live Google reviews, the owner app, self-serve setup and the photo manager. Off: gift cards, deposits, waitlist, client accounts, consultation forms, messaging, shop, loyalty, the AI assistant, earnings, edit-by-text, the try-on studio, the look book and the playful cursor. Set `NEXT_PUBLIC_FEATURES` to a comma list of ids from `lib/features.ts`, an empty value for the base website only, or `all`, then rebuild. Switched-off add-ons keep their code; their pages redirect and their links and tags disappear.
 
