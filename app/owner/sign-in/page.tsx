@@ -19,7 +19,7 @@ export default function OwnerSignIn() {
           <h2 className="font-display text-5xl mt-8">Welcome back, Lee.</h2>
           <p className="text-taupe mt-2">Sign in to manage Salon Ché.</p>
           <label className="label mt-8" htmlFor="pw">Password</label>
-          <input id="pw" name="password" type="password" className="input" autoComplete="current-password" required />
+          <input id="pw" name="password" type="password" className="input" autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
           {state?.error && <p role="alert" className="text-danger mt-3 text-sm">{state.error}</p>}
           <button className="btn-dark w-full mt-6" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
           <p className="text-xs text-stone mt-4">Demo password: <code>salonche</code> (set <code>OWNER_PASSWORD</code> in production).</p>

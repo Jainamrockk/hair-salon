@@ -199,7 +199,7 @@ export async function deleteLook(id: number) {
 
 // ---------------- Owner ----------------
 export async function ownerSignIn(_: unknown, fd: FormData) {
-  if (String(fd.get("password")) !== ownerPassword()) return { error: "That password isn't right." };
+  if (String(fd.get("password") ?? "").trim() !== ownerPassword().trim()) return { error: "That password isn't right." };
   await setOwner(true);
   redirect("/owner");
 }
