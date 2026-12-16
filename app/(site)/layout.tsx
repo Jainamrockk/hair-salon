@@ -4,6 +4,7 @@ import Assistant from "@/components/Assistant";
 import FeatureTag from "@/components/FeatureTag";
 import Loader from "@/components/Loader";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import { WHATSAPP_READY } from "@/lib/content";
 import ScissorCursor from "@/components/hair/ScissorCursor";
 import { getSite } from "@/lib/data";
 import { clientId } from "@/lib/auth";
@@ -27,7 +28,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       {design ? <DesignFooter /> : <Footer />}
       {design || !isOn("playful") ? null : <ScissorCursor />}
       {isOn("assistant") ? <Assistant tag={<FeatureTag id="assistant" />} /> : null}
-      {isOn("whatsapp") ? <WhatsAppButton design={design} left={isOn("assistant")} /> : null}
+      {isOn("whatsapp") && WHATSAPP_READY ? <WhatsAppButton design={design} left={isOn("assistant")} /> : null}
     </>
   );
 }
