@@ -2,18 +2,21 @@ import Link from "next/link";
 import { OwnerHeader, Panel } from "@/components/owner/ui";
 import { getSite } from "@/lib/data";
 import { SALON } from "@/lib/content";
+import { isOn, showPriceTags } from "@/lib/features";
 import { ownerSaveSite, ownerSignOut } from "@/app/actions";
 
 export const metadata = { title: "Salon settings" };
 export default async function Settings() {
   const site = await getSite();
-  const integrations = [
+  const all: (readonly [string, string, boolean] | false)[] = [
     ["Database", process.env.DATABASE_URL ? "Neon Postgres connected" : "Embedded demo database (set DATABASE_URL)", !!process.env.DATABASE_URL],
-    ["Text messages", process.env.TWILIO_ACCOUNT_SID ? "Twilio connected" : "Demo mode — add Twilio keys", !!process.env.TWILIO_ACCOUNT_SID],
-    ["Payments", process.env.STRIPE_SECRET_KEY ? "Stripe connected" : "Demo mode — add Stripe keys", !!process.env.STRIPE_SECRET_KEY],
-    ["AI try-on", process.env.GEMINI_API_KEY ? "Gemini connected — photo-real haircuts on" : "Off — add GEMINI_API_KEY", !!process.env.GEMINI_API_KEY],
-    ["AI assistant", process.env.ANTHROPIC_API_KEY ? "Claude connected" : "Built-in answers — add ANTHROPIC_API_KEY for full AI", !!process.env.ANTHROPIC_API_KEY],
+    isOn("sms") && ["Text messages", process.env.TWILIO_ACCOUNT_SID ? "Twilio connected" : "Demo mode — add Twilio keys", !!process.env.TWILIO_ACCOUNT_SID],
+    (isOn("deposits") || isOn("gift-cards") || isOn("shop")) && ["Payments", process.env.STRIPE_SECRET_KEY ? "Stripe connected" : "Demo mode — add Stripe keys", !!process.env.STRIPE_SECRET_KEY],
+    isOn("try-on") && ["AI try-on", process.env.GEMINI_API_KEY ? "Gemini connected — photo-real haircuts on" : "Off — add GEMINI_API_KEY", !!process.env.GEMINI_API_KEY],
+    isOn("assistant") && ["AI assistant", process.env.ANTHROPIC_API_KEY ? "Claude connected" : "Built-in answers — add ANTHROPIC_API_KEY for full AI", !!process.env.ANTHROPIC_API_KEY],
+    isOn("whatsapp") && ["WhatsApp", process.env.WHATSAPP_TOKEN ? "Connected" : "Demo mode — add WhatsApp keys", !!process.env.WHATSAPP_TOKEN],
   ] as const;
+  const integrations = all.filter((x): x is readonly [string, string, boolean] => !!x);
   return (
     <>
       <OwnerHeader eyebrow="Setup" title="Salon settings"><form action={ownerSignOut}><button className="btn-ghost btn-sm">Sign out</button></form></OwnerHeader>
@@ -43,7 +46,7 @@ export default async function Settings() {
               <li key={n} className="flex items-center justify-between gap-3"><span className="font-semibold">{n}</span><span className={`text-sm flex items-center gap-2 ${ok ? "text-emerald-500" : "text-amber-700"}`}><span className={`h-2 w-2 rounded-full ${ok ? "bg-emerald-500" : "bg-amber-500"}`} />{s}</span></li>
             ))}</ul>
           </Panel>
-          <Panel className="p-6 md:p-8"><p className="font-display text-3xl">Feature pricing</p><p className="text-sm text-taupe mt-2">Add-on tags are visible on the site while you review the proposal.</p><Link href="/features" className="btn-ghost btn-sm mt-4">See features & pricing</Link></Panel>
+          {showPriceTags() && <Panel className="p-6 md:p-8"><p className="font-display text-3xl">Feature pricing</p><p className="text-sm text-taupe mt-2">Add-on tags are visible on the site while you review the proposal.</p><Link href="/features" className="btn-ghost btn-sm mt-4">See features & pricing</Link></Panel>}
         </div>
       </div>
     </>
