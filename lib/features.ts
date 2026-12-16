@@ -51,7 +51,7 @@ export const showPriceTags = () => (process.env.NEXT_PUBLIC_SHOW_PRICE_TAGS ?? "
 // every add-on's pages, links, tags and APIs switch off together, and the code stays in place to switch back on.
 // Unset: the essentials package below. Everything else (deposits, accounts, AI assistant, shop, loyalty, try-on…)
 // stays off until named or "all" is used.
-const DEFAULT_ON = ["booking", "sms", "after-hours", "whatsapp", "gift-cards", "reviews", "owner-app", "setup", "photo-manager"];
+const DEFAULT_ON = ["booking", "sms", "after-hours", "whatsapp", "reviews", "owner-app", "setup", "photo-manager"];
 const RAW = process.env.NEXT_PUBLIC_FEATURES;
 const LIVE = RAW === undefined ? DEFAULT_ON : RAW.split(",").map((s) => s.trim()).filter(Boolean);
 export const isOn = (id: string) => LIVE.includes("all") || LIVE.includes(id);
